@@ -281,9 +281,8 @@ class ChronicleConnector(BaseConnector):
                 continue
 
             return self._process_response(response, action_result)
-        else:
-            # API rate limit exceeded
-            return action_result.set_status(phantom.APP_ERROR, GC_RATE_LIMIT_EXCEEDED), None
+        # API rate limit exceeded
+        return action_result.set_status(phantom.APP_ERROR, GC_RATE_LIMIT_EXCEEDED), None
 
     def _check_timerange(self, value):
         """Check that given time range value is in the correct format or not.
@@ -3619,7 +3618,7 @@ class ChronicleConnector(BaseConnector):
             "on_poll": self._handle_on_poll,
         }
 
-        if action in action_mapping.keys():
+        if action in action_mapping:
             action_function = action_mapping[action]
             ret_val = action_function(param)
 
