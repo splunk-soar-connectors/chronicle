@@ -105,7 +105,10 @@ class ChronicleConnector(BaseConnector):
             return phantom.APP_SUCCESS, {}
 
         return (
-            action_result.set_status(phantom.APP_ERROR, f"Status code: {response[0].status}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status code: {response[0].status}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -158,7 +161,9 @@ class ChronicleConnector(BaseConnector):
                 # Invalid JSON received
                 return action_result.set_status(phantom.APP_ERROR, GC_INVALID_RESPONSE_FORMAT), None
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"{GC_INVALID_RESPONSE_FORMAT} Error: {e!s}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"{GC_INVALID_RESPONSE_FORMAT} Error: {e!s}"
+                ), None
 
         # Parse error message
         err_message = self._parse_error_message(response[1])
@@ -182,7 +187,9 @@ class ChronicleConnector(BaseConnector):
 
         # Check for the response status code
         if r[0].status == 500:
-            return action_result.set_status(phantom.APP_ERROR, f"Status code: {r[0].status}. {GC_INTERNAL_SERVER_ERROR}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Status code: {r[0].status}. {GC_INTERNAL_SERVER_ERROR}"
+            ), None
 
         # Process each 'Content-Type' of response separately
         content_type = r[0].get("content-type")
@@ -203,7 +210,9 @@ class ChronicleConnector(BaseConnector):
             return self._process_html_response(r, action_result)
 
         # everything else is actually an error at this point
-        err_resp = r[1].replace("{", "{{").replace("}", "}}") if r[1] else "Response error text not found"
+        err_resp = (
+            r[1].replace("{", "{{").replace("}", "}}") if r[1] else "Response error text not found"
+        )
         message = f"Can't process response from server. Status Code: {r[0].status} Data from server: {err_resp}"
 
         return action_result.set_status(phantom.APP_ERROR, message), None
@@ -232,7 +241,9 @@ class ChronicleConnector(BaseConnector):
             try:
                 response = client.request(url, method)
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. Error: {e!s}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error connecting to server. Error: {e!s}"
+                ), None
 
             # Check for the response is present or not
             if not response:
@@ -245,7 +256,10 @@ class ChronicleConnector(BaseConnector):
                 self.debug_print(f"Received httplib2 response object: {response[0]}")
                 self.debug_print(f"Received original response: {response[1]}")
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"{GC_RESPONSE_ERROR}. Error while checking response. Error: {e!s}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"{GC_RESPONSE_ERROR}. Error while checking response. Error: {e!s}",
+                ), None
 
             # Expectation of response format (<object of httplib2.Response>, JSON response)
             if not isinstance(response[0], httplib2.Response):
@@ -253,8 +267,12 @@ class ChronicleConnector(BaseConnector):
 
             if response[0].status == 429:
                 # Retrying REST call in case of RESOURCE_EXHAUSTED Error
-                self.save_progress(f"Received RESOURCE_EXHAUSTED (Status code: 429) Error for the {action_identifier} action.")
-                self.debug_print(f"Received RESOURCE_EXHAUSTED (Status code: 429) Error for the {action_identifier} action.")
+                self.save_progress(
+                    f"Received RESOURCE_EXHAUSTED (Status code: 429) Error for the {action_identifier} action."
+                )
+                self.debug_print(
+                    f"Received RESOURCE_EXHAUSTED (Status code: 429) Error for the {action_identifier} action."
+                )
                 self.save_progress(f"Retrying API call after {self._wait_timeout_period} seconds")
                 self.debug_print(f"Retrying API call after {self._wait_timeout_period} seconds")
 
@@ -311,7 +329,11 @@ class ChronicleConnector(BaseConnector):
         # Convert string
         digit = self._validate_integers(action_result, value[:-1], "Time Range")
         if not digit:
-            return action_result.set_status(phantom.APP_ERROR, GC_TIME_RANGE_VALIDATION_MSG), start_time, end_time
+            return (
+                action_result.set_status(phantom.APP_ERROR, GC_TIME_RANGE_VALIDATION_MSG),
+                start_time,
+                end_time,
+            )
 
         # Take current time as end time
         end_time = datetime.utcnow()
@@ -331,7 +353,11 @@ class ChronicleConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None, None
 
-        return phantom.APP_SUCCESS, start_time.strftime(GC_DATE_FORMAT), end_time.strftime(GC_DATE_FORMAT)
+        return (
+            phantom.APP_SUCCESS,
+            start_time.strftime(GC_DATE_FORMAT),
+            end_time.strftime(GC_DATE_FORMAT),
+        )
 
     def _validate_time_range(self, action_result, time_range):
         """Validate the value of time range given in the action parameters.
@@ -356,11 +382,21 @@ class ChronicleConnector(BaseConnector):
                 # Return time period
                 return phantom.APP_SUCCESS, start_date, end_date
             else:
-                return action_result.set_status(phantom.APP_ERROR, GC_TIME_RANGE_VALIDATION_MSG), None, None
+                return (
+                    action_result.set_status(phantom.APP_ERROR, GC_TIME_RANGE_VALIDATION_MSG),
+                    None,
+                    None,
+                )
         except OverflowError:
             return action_result.set_status(phantom.APP_ERROR, GC_UTC_SINCE_TIME_ERROR), None, None
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"{GC_TIME_RANGE_VALIDATION_MSG} . Error: {e!s}"), None, None
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, f"{GC_TIME_RANGE_VALIDATION_MSG} . Error: {e!s}"
+                ),
+                None,
+                None,
+            )
 
     def _check_date_format(self, date):
         """Validate the value of time parameter given in the action parameters.
@@ -376,7 +412,9 @@ class ChronicleConnector(BaseConnector):
             # Check for the time is in valid format or not
             time = datetime.strptime(date, GC_DATE_FORMAT)
         except Exception as e:
-            self.debug_print(f"Invalid date string received. Error occurred while checking date format. Error: {e!s}")
+            self.debug_print(
+                f"Invalid date string received. Error occurred while checking date format. Error: {e!s}"
+            )
             return False, None
         return True, time
 
@@ -394,11 +432,15 @@ class ChronicleConnector(BaseConnector):
         # Checking date format
         e_check, end_time = self._check_date_format(end_date)
         if not e_check:
-            return action_result.set_status(phantom.APP_ERROR, GC_INVALID_TIME_ERROR.format("end time")), None
+            return action_result.set_status(
+                phantom.APP_ERROR, GC_INVALID_TIME_ERROR.format("end time")
+            ), None
 
         # Checking future date
         if end_time > today:
-            return action_result.set_status(phantom.APP_ERROR, GC_GREATER_TIME_ERROR.format("end time")), None
+            return action_result.set_status(
+                phantom.APP_ERROR, GC_GREATER_TIME_ERROR.format("end time")
+            ), None
 
         # Checking end date must be lower than start date
         if start_time >= end_time:
@@ -419,10 +461,14 @@ class ChronicleConnector(BaseConnector):
         # Checking start time format
         s_check, start_time = self._check_date_format(start_date)
         if not s_check:
-            return action_result.set_status(phantom.APP_ERROR, GC_INVALID_TIME_ERROR.format("start time")), None
+            return action_result.set_status(
+                phantom.APP_ERROR, GC_INVALID_TIME_ERROR.format("start time")
+            ), None
 
         if start_time > today:
-            return action_result.set_status(phantom.APP_ERROR, GC_GREATER_TIME_ERROR.format("start time")), None
+            return action_result.set_status(
+                phantom.APP_ERROR, GC_GREATER_TIME_ERROR.format("start time")
+            ), None
 
         # Check for start time
         ret_val = self._check_invalid_since_utc_time(action_result, start_time)
@@ -486,7 +532,9 @@ class ChronicleConnector(BaseConnector):
         start_date = ""
         end_date = ""
         time_param = dict()
-        time_param.update({GC_START_TIME_KEY: None, GC_END_TIME_KEY: None, GC_REFERENCE_TIME_KEY: None})
+        time_param.update(
+            {GC_START_TIME_KEY: None, GC_END_TIME_KEY: None, GC_REFERENCE_TIME_KEY: None}
+        )
 
         start_time = param.get(GC_START_TIME_KEY)
         end_time = param.get(GC_END_TIME_KEY)
@@ -501,9 +549,13 @@ class ChronicleConnector(BaseConnector):
         # Calculate time period based on provided time related parameters
         ret_val = phantom.APP_SUCCESS
         if time_range:
-            ret_val, start_date, end_date = self._validate_time_range(action_result, time_range.lower())
+            ret_val, start_date, end_date = self._validate_time_range(
+                action_result, time_range.lower()
+            )
         elif start_time or end_time:
-            ret_val, start_date, end_date = self._validate_time_params(action_result, start_time, end_time)
+            ret_val, start_date, end_date = self._validate_time_params(
+                action_result, start_time, end_time
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), time_param
@@ -522,7 +574,9 @@ class ChronicleConnector(BaseConnector):
                 # NOTE: This will be update if the reference time will not impact on the output results.
                 # And set the start time as reference time.
                 # Or we can set expectations as if parameter is given, it must be validated.
-                return action_result.set_status(phantom.APP_ERROR, GC_INVALID_REFERENCE_TIME_MSG), time_param
+                return action_result.set_status(
+                    phantom.APP_ERROR, GC_INVALID_REFERENCE_TIME_MSG
+                ), time_param
             time_param.update({GC_REFERENCE_TIME_KEY: reference_time.strftime(GC_DATE_FORMAT)})
             return phantom.APP_SUCCESS, time_param
 
@@ -544,7 +598,9 @@ class ChronicleConnector(BaseConnector):
         """
         try:
             if not float(parameter).is_integer():
-                action_result.set_status(phantom.APP_ERROR, GC_INVALID_INTEGER_ERROR_MSG.format(parameter=key))
+                action_result.set_status(
+                    phantom.APP_ERROR, GC_INVALID_INTEGER_ERROR_MSG.format(parameter=key)
+                )
                 return None
 
             parameter = int(parameter)
@@ -552,13 +608,20 @@ class ChronicleConnector(BaseConnector):
             if parameter <= 0:
                 if allow_zero:
                     if parameter < 0:
-                        action_result.set_status(phantom.APP_ERROR, GC_LIMIT_VALIDATION_ALLOW_ZERO_MSG.format(parameter=key))
+                        action_result.set_status(
+                            phantom.APP_ERROR,
+                            GC_LIMIT_VALIDATION_ALLOW_ZERO_MSG.format(parameter=key),
+                        )
                         return None
                 else:
-                    action_result.set_status(phantom.APP_ERROR, GC_LIMIT_VALIDATION_MSG.format(parameter=key))
+                    action_result.set_status(
+                        phantom.APP_ERROR, GC_LIMIT_VALIDATION_MSG.format(parameter=key)
+                    )
                     return None
         except Exception as e:
-            self.debug_print(f"Integer validation failed. Error occurred while validating integer value. Error: {e!s}")
+            self.debug_print(
+                f"Integer validation failed. Error occurred while validating integer value. Error: {e!s}"
+            )
             if allow_zero:
                 error_text = GC_LIMIT_VALIDATION_ALLOW_ZERO_MSG.format(parameter=key)
             else:
@@ -586,19 +649,30 @@ class ChronicleConnector(BaseConnector):
         # Check for the values that it must specify only minimum and maximum value (means length 2)
         if len(comma_separated_list) != 2:
             if is_date:
-                return action_result.set_status(phantom.APP_ERROR, GC_ON_POLL_INVALID_TIME_ERROR), None
-            return action_result.set_status(phantom.APP_ERROR, GC_INT_RANGE_CONFIDENCE_ERROR.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, GC_ON_POLL_INVALID_TIME_ERROR
+                ), None
+            return action_result.set_status(
+                phantom.APP_ERROR, GC_INT_RANGE_CONFIDENCE_ERROR.format(key)
+            ), None
 
         if is_date:
             # Works for comma-separated string date values
-            ret_val, start_date, end_date = self._validate_time_params(action_result, comma_separated_list[0], comma_separated_list[1])
+            ret_val, start_date, end_date = self._validate_time_params(
+                action_result, comma_separated_list[0], comma_separated_list[1]
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
 
             return phantom.APP_SUCCESS, [start_date, end_date]
 
         # Works for comma-separated integers values
-        int_value = list(map(lambda a: self._validate_integers(action_result, a, key, allow_zero=True), comma_separated_list))
+        int_value = list(
+            map(
+                lambda a: self._validate_integers(action_result, a, key, allow_zero=True),
+                comma_separated_list,
+            )
+        )
 
         if None in int_value:
             return action_result.get_status(), None
@@ -632,20 +706,26 @@ class ChronicleConnector(BaseConnector):
                     value = json.loads(parameter, strict=False)
                     # Check for valid JSON dictionary if is_dict is set to True
                     if not isinstance(value, dict):
-                        return action_result.set_status(phantom.APP_ERROR, GC_INVALID_DICT_JSON_ERROR.format(key)), None
+                        return action_result.set_status(
+                            phantom.APP_ERROR, GC_INVALID_DICT_JSON_ERROR.format(key)
+                        ), None
                 else:
                     # Load the json value
                     value = json.loads(parameter)
                     # Check for valid JSON formatted list if is_dict is not set
                     if not isinstance(value, list):
-                        return action_result.set_status(phantom.APP_ERROR, GC_INVALID_LIST_JSON_ERROR.format(key)), None
+                        return action_result.set_status(
+                            phantom.APP_ERROR, GC_INVALID_LIST_JSON_ERROR.format(key)
+                        ), None
                     # Remove empty values from the list
                     value = list(filter(None, value))
                     # Convert whole list of strings to lowercase if is_lower is set to True
                     if is_lower:
                         value = list(map(lambda x: x.lower(), value))
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, GC_JSON_ERROR.format(key, f"Error : {e!s}")), None
+            return action_result.set_status(
+                phantom.APP_ERROR, GC_JSON_ERROR.format(key, f"Error : {e!s}")
+            ), None
 
         return phantom.APP_SUCCESS, value
 
@@ -670,41 +750,55 @@ class ChronicleConnector(BaseConnector):
         susp_int_confidence = config.get("suspicious_int_confidence_score")
         mal_int_confidence = config.get("malicious_int_confidence_score")
 
-        ret_val, self._malicious_category = self._validate_json(action_result, config.get("malicious_category"), GC_CONFIG_MALICIOUS_CATEGORY)
+        ret_val, self._malicious_category = self._validate_json(
+            action_result, config.get("malicious_category"), GC_CONFIG_MALICIOUS_CATEGORY
+        )
         if phantom.is_fail(ret_val):
             self.debug_print(action_result.get_message())
             error_msg_list.append("malicious_category")
 
-        ret_val, self._malicious_severity = self._validate_json(action_result, config.get("malicious_severity"), GC_CONFIG_MALICIOUS_SEVERITY)
+        ret_val, self._malicious_severity = self._validate_json(
+            action_result, config.get("malicious_severity"), GC_CONFIG_MALICIOUS_SEVERITY
+        )
         if phantom.is_fail(ret_val):
             self.debug_print(action_result.get_message())
             error_msg_list.append("malicious_severity")
 
         ret_val, self._malicious_str_confidence = self._validate_json(
-            action_result, config.get("malicious_str_confidence_score"), GC_CONFIG_MALICIOUS_STR_CONFIDENCE
+            action_result,
+            config.get("malicious_str_confidence_score"),
+            GC_CONFIG_MALICIOUS_STR_CONFIDENCE,
         )
         if phantom.is_fail(ret_val):
             self.debug_print(action_result.get_message())
             error_msg_list.append("malicious_str_confidence_score")
 
         if mal_int_confidence:
-            ret_val, self._malicious_ic = self._validate_comma_separated(action_result, mal_int_confidence, GC_CONFIG_MALICIOUS_INT_CONFIDENCE)
+            ret_val, self._malicious_ic = self._validate_comma_separated(
+                action_result, mal_int_confidence, GC_CONFIG_MALICIOUS_INT_CONFIDENCE
+            )
             if phantom.is_fail(ret_val):
                 self.debug_print(action_result.get_message())
                 error_int_score.append("malicious_int_confidence_score")
 
-        ret_val, self._suspicious_category = self._validate_json(action_result, config.get("suspicious_category"), GC_CONFIG_SUSPICIOUS_CATEGORY)
+        ret_val, self._suspicious_category = self._validate_json(
+            action_result, config.get("suspicious_category"), GC_CONFIG_SUSPICIOUS_CATEGORY
+        )
         if phantom.is_fail(ret_val):
             self.debug_print(action_result.get_message())
             error_msg_list.append("suspicious_category")
 
-        ret_val, self._suspicious_severity = self._validate_json(action_result, config.get("suspicious_severity"), GC_CONFIG_SUSPICIOUS_SEVERITY)
+        ret_val, self._suspicious_severity = self._validate_json(
+            action_result, config.get("suspicious_severity"), GC_CONFIG_SUSPICIOUS_SEVERITY
+        )
         if phantom.is_fail(ret_val):
             self.debug_print(action_result.get_message())
             error_msg_list.append("suspicious_severity")
 
         ret_val, self._suspicious_str_confidence = self._validate_json(
-            action_result, config.get("suspicious_str_confidence_score"), GC_CONFIG_SUSPICIOUS_STR_CONFIDENCE
+            action_result,
+            config.get("suspicious_str_confidence_score"),
+            GC_CONFIG_SUSPICIOUS_STR_CONFIDENCE,
         )
         if phantom.is_fail(ret_val):
             self.debug_print(action_result.get_message())
@@ -745,7 +839,9 @@ class ChronicleConnector(BaseConnector):
         reputation = None
         str_confidence = None
         int_confidence = None
-        confidence_score = source.get("confidenceScore", {}).get("strRawConfidenceScore", "").lower()
+        confidence_score = (
+            source.get("confidenceScore", {}).get("strRawConfidenceScore", "").lower()
+        )
 
         # Fetch reputation definition details from the source
         category = source.get("category", "").lower()
@@ -761,7 +857,10 @@ class ChronicleConnector(BaseConnector):
         check.append(severity in self._malicious_severity)
         check.append(str_confidence in self._malicious_str_confidence)
         if self._malicious_ic:
-            check.append(int_confidence and min(self._malicious_ic) <= int(int_confidence) <= max(self._malicious_ic))
+            check.append(
+                int_confidence
+                and min(self._malicious_ic) <= int(int_confidence) <= max(self._malicious_ic)
+            )
 
         # Check for any of the above condition is true or not
         if any(check):
@@ -781,7 +880,9 @@ class ChronicleConnector(BaseConnector):
         reputation = None
         str_confidence = None
         int_confidence = None
-        confidence_score = source.get("confidenceScore", {}).get("strRawConfidenceScore", "").lower()
+        confidence_score = (
+            source.get("confidenceScore", {}).get("strRawConfidenceScore", "").lower()
+        )
 
         # Fetch reputation definition details from the source
         category = source.get("category", "").lower()
@@ -797,7 +898,10 @@ class ChronicleConnector(BaseConnector):
         check.append(severity in self._suspicious_severity)
         check.append(str_confidence in self._suspicious_str_confidence)
         if self._suspicious_ic:
-            check.append(int_confidence and min(self._suspicious_ic) <= int(int_confidence) <= max(self._suspicious_ic))
+            check.append(
+                int_confidence
+                and min(self._suspicious_ic) <= int(int_confidence) <= max(self._suspicious_ic)
+            )
 
         # Check for any of the above condition is true or not
         if any(check):
@@ -846,15 +950,21 @@ class ChronicleConnector(BaseConnector):
         self.save_progress("Creating Chronicle API client...")
         # Create a credential using Google Developer Service Account Credential and Chronicle API Scope.
         try:
-            credentials = service_account.Credentials.from_service_account_info(self._key_dict, scopes=self._scopes)
+            credentials = service_account.Credentials.from_service_account_info(
+                self._key_dict, scopes=self._scopes
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to load the key json. Error: {e!s}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to load the key json. Error: {e!s}"
+            ), None
 
         # Build an HTTP client which can make authorized OAuth requests.
         try:
             http_client = _auth.authorized_http(credentials)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to create client. Error: {e!s}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to create client. Error: {e!s}"
+            ), None
 
         return phantom.APP_SUCCESS, http_client
 
@@ -927,7 +1037,9 @@ class ChronicleConnector(BaseConnector):
                 affected_assets[key] = list(value)
                 cnt += len(list(value))
 
-            alerts_assets_association_list.append({"alert_name": alert_name, "affected_assets": affected_assets, "asset_count": cnt})
+            alerts_assets_association_list.append(
+                {"alert_name": alert_name, "affected_assets": affected_assets, "asset_count": cnt}
+            )
         return alerts_assets_association_list
 
     def _generate_alert_users_association(self, alerts_users_association):
@@ -946,7 +1058,9 @@ class ChronicleConnector(BaseConnector):
                 affected_users[key] = list(value)
                 cnt += len(list(value))
 
-            alerts_users_association_list.append({"alert_name": alert_name, "affected_users": affected_users, "user_count": cnt})
+            alerts_users_association_list.append(
+                {"alert_name": alert_name, "affected_users": affected_users, "user_count": cnt}
+            )
         return alerts_users_association_list
 
     def _generate_alert_summary(self, response):
@@ -957,7 +1071,9 @@ class ChronicleConnector(BaseConnector):
         Returns:
             :return: asset alerts response with summary
         """
-        alerts_assets_association = defaultdict(lambda: {"hostname": set(), "assetIpAddress": set(), "mac": set(), "productId": set()})
+        alerts_assets_association = defaultdict(
+            lambda: {"hostname": set(), "assetIpAddress": set(), "mac": set(), "productId": set()}
+        )
         response_with_summary = dict()
         asset_alerts = list()
 
@@ -979,7 +1095,9 @@ class ChronicleConnector(BaseConnector):
                 if alerts_assets_association[alert_info.get("name")].get(asset_key):
                     alerts_assets_association[alert_info.get("name")][asset_key].add(asset_value)
                 else:
-                    alerts_assets_association[alert_info.get("name")][asset_key] = set({asset_value})
+                    alerts_assets_association[alert_info.get("name")][asset_key] = set(
+                        {asset_value}
+                    )
 
             for key, value in list(alert_summary_asset.items()):
                 alert_summary_list.append({"name": key, "occurrences": value, "count": len(value)})
@@ -988,7 +1106,9 @@ class ChronicleConnector(BaseConnector):
             asset_alerts.append(asset)
 
         response_with_summary["alerts"] = asset_alerts
-        response_with_summary["alerts_assets_association"] = self._generate_alert_assets_association(alerts_assets_association)
+        response_with_summary["alerts_assets_association"] = (
+            self._generate_alert_assets_association(alerts_assets_association)
+        )
 
         return response_with_summary
 
@@ -1031,7 +1151,9 @@ class ChronicleConnector(BaseConnector):
             user_alerts.append(user)
 
         response_with_summary["userAlerts"] = user_alerts
-        response_with_summary["alerts_users_association"] = self._generate_alert_users_association(alerts_users_association)
+        response_with_summary["alerts_users_association"] = self._generate_alert_users_association(
+            alerts_users_association
+        )
 
         return response_with_summary
 
@@ -1058,7 +1180,10 @@ class ChronicleConnector(BaseConnector):
         action_identifier = self.get_action_identifier()
         index = 1
         effective_limit = limit or GC_DEFAULT_PAGE_SIZE
-        max_pages = max(1, (effective_limit + GC_API_PAGE_SIZE - 1) // GC_API_PAGE_SIZE + GC_PAGINATION_PAGE_SLACK)
+        max_pages = max(
+            1,
+            (effective_limit + GC_API_PAGE_SIZE - 1) // GC_API_PAGE_SIZE + GC_PAGINATION_PAGE_SLACK,
+        )
 
         while index <= max_pages:
             endpoint = f"{fixed_endpoint}&end_time={end_time}"
@@ -1123,7 +1248,9 @@ class ChronicleConnector(BaseConnector):
         value = param["value"]
 
         # Validate the 'limit' action parameter
-        limit = self._validate_integers(action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY)
+        limit = self._validate_integers(
+            action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY
+        )
         if limit is None:
             return action_result.get_status(), None
 
@@ -1270,7 +1397,9 @@ class ChronicleConnector(BaseConnector):
         value = param["value"]
 
         # Validate the 'limit' action parameter
-        limit = self._validate_integers(action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY)
+        limit = self._validate_integers(
+            action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY
+        )
         if limit is None:
             return action_result.get_status()
 
@@ -1296,7 +1425,9 @@ class ChronicleConnector(BaseConnector):
         elif artifact_indicator == "SHA256":
             req_param = f"?artifact.hash_sha256={value}"
         else:
-            return action_result.set_status(phantom.APP_ERROR, "Unexpected value for the 'artifact indicator' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unexpected value for the 'artifact indicator' action parameter"
+            )
 
         endpoint = f"{GC_LIST_ASSETS_ENDPOINT}{req_param}&start_time={start_time}&end_time={end_time}&page_size={limit}"
 
@@ -1312,7 +1443,9 @@ class ChronicleConnector(BaseConnector):
         try:
             assets = response.get("assets", [])
         except Exception as e:
-            self.debug_print(f"Error occurred while fetching assets from the response. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while fetching assets from the response. Error: {e!s}"
+            )
             assets = None
 
         # Create summary
@@ -1365,7 +1498,9 @@ class ChronicleConnector(BaseConnector):
         try:
             events = response.get("events", [])
         except Exception as e:
-            self.debug_print(f"Error occurred while fetching events from the response. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while fetching events from the response. Error: {e!s}"
+            )
             events = None
 
         # Create summary
@@ -1427,7 +1562,9 @@ class ChronicleConnector(BaseConnector):
         start_time = time_param[GC_START_TIME_KEY]
 
         # Validate the 'limit' action parameter
-        limit = self._validate_integers(action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY)
+        limit = self._validate_integers(
+            action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY
+        )
         if limit is None:
             return action_result.get_status()
 
@@ -1443,7 +1580,9 @@ class ChronicleConnector(BaseConnector):
         try:
             iocs = response.get("response", {}).get("matches", [])
         except Exception as e:
-            self.debug_print(f"Error occurred while fetching IoC matches from the response. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while fetching IoC matches from the response. Error: {e!s}"
+            )
             iocs = None
 
         # Create summary
@@ -1598,7 +1737,9 @@ class ChronicleConnector(BaseConnector):
             return ret_val
 
         # Validate the 'limit' action parameter
-        limit = self._validate_integers(action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY)
+        limit = self._validate_integers(
+            action_result, param.get(GC_LIMIT_KEY, GC_DEFAULT_PAGE_SIZE), GC_LIMIT_KEY
+        )
         if limit is None:
             return action_result.get_status()
 
@@ -1637,7 +1778,9 @@ class ChronicleConnector(BaseConnector):
             asset_alerts = response_data.get("alerts", [])
             user_alerts = response_data.get("userAlerts", [])
         except Exception as e:
-            self.debug_print(f"Error occurred while fetching alerts from the response. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while fetching alerts from the response. Error: {e!s}"
+            )
             asset_alerts = []
 
         asset_alert_count = 0
@@ -1679,7 +1822,10 @@ class ChronicleConnector(BaseConnector):
         action_identifier = self.get_action_identifier()
         index = 1
         effective_limit = limit or GC_DEFAULT_PAGE_SIZE
-        max_pages = max(1, (effective_limit + GC_API_PAGE_SIZE - 1) // GC_API_PAGE_SIZE + GC_PAGINATION_PAGE_SLACK)
+        max_pages = max(
+            1,
+            (effective_limit + GC_API_PAGE_SIZE - 1) // GC_API_PAGE_SIZE + GC_PAGINATION_PAGE_SLACK,
+        )
 
         while index <= max_pages:
             endpoint = f"{fixed_endpoint}&pageToken={page_token}"
@@ -1711,7 +1857,9 @@ class ChronicleConnector(BaseConnector):
 
         if index > max_pages:
             return (
-                action_result.set_status(phantom.APP_ERROR, f"Stopped pagination after the maximum of {max_pages} pages"),
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Stopped pagination after the maximum of {max_pages} pages"
+                ),
                 results,
             )
 
@@ -1732,7 +1880,9 @@ class ChronicleConnector(BaseConnector):
         endpoint = f"{GC_LIST_RULES_ENDPOINT}?pageSize=1000"
 
         # Call Paginator for v2 APIs
-        ret_val, rules = self._paginator_for_v2_apis(action_result, client, endpoint, data_subject="rules", limit=limit)
+        ret_val, rules = self._paginator_for_v2_apis(
+            action_result, client, endpoint, data_subject="rules", limit=limit
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
@@ -1777,7 +1927,9 @@ class ChronicleConnector(BaseConnector):
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
-    def _fetch_detections(self, action_result, client, rule_ids, alert_state, time_param, limit=None):
+    def _fetch_detections(
+        self, action_result, client, rule_ids, alert_state, time_param, limit=None
+    ):
         """Fetch a list of detections for the specified version of the given rule that is created in the Chronicle Detection Engine.
 
         Parameters:
@@ -1820,18 +1972,28 @@ class ChronicleConnector(BaseConnector):
             self.save_progress(f"Detections endpoint query for search: {endpoint}")
 
             # Call Paginator for v2 APIs
-            ret_val, detections = self._paginator_for_v2_apis(action_result, client, endpoint, data_subject="detections", limit=limit)
+            ret_val, detections = self._paginator_for_v2_apis(
+                action_result, client, endpoint, data_subject="detections", limit=limit
+            )
 
             if phantom.is_success(ret_val):
                 all_invalid_rule_ids = False
                 detections_data["detections"].extend(detections)
-                detections_data["detections_summary"].append({"rule_id": rule_id, "detections_count": len(detections)})
-                self.debug_print(f"{alert_state} detections fetched for the {rule_id} rule ID: {len(detections)}")
+                detections_data["detections_summary"].append(
+                    {"rule_id": rule_id, "detections_count": len(detections)}
+                )
+                self.debug_print(
+                    f"{alert_state} detections fetched for the {rule_id} rule ID: {len(detections)}"
+                )
             elif GC_RATE_LIMIT_EXCEEDED in action_result.get_message():
                 all_invalid_rule_ids = False
                 detections_data["detections"].extend(detections)
-                detections_data["detections_summary"].append({"rule_id": rule_id, "detections_count": len(detections)})
-                self.debug_print(f"{alert_state} detections fetched for the {rule_id} rule ID: {len(detections)}")
+                detections_data["detections_summary"].append(
+                    {"rule_id": rule_id, "detections_count": len(detections)}
+                )
+                self.debug_print(
+                    f"{alert_state} detections fetched for the {rule_id} rule ID: {len(detections)}"
+                )
                 detections_data["rule_ids_with_partial_detections"].append({"rule_id": rule_id})
             else:
                 detections_data["invalid_rule_ids"].append({"rule_id": rule_id})
@@ -1885,7 +2047,9 @@ class ChronicleConnector(BaseConnector):
         alert_state = param.get(GC_ALERT_STATE_KEY, "ALL")
 
         # Fetch detections
-        ret_val, detections_data = self._fetch_detections(action_result, client, rule_ids, alert_state, time_param, limit)
+        ret_val, detections_data = self._fetch_detections(
+            action_result, client, rule_ids, alert_state, time_param, limit
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1910,25 +2074,35 @@ class ChronicleConnector(BaseConnector):
         """
         # Fetch alert severity
         if GC_RM_ASSET_ALERTS in self._run_mode:
-            ret_val, self._alerts_severity = self._validate_json(action_result, config.get("alerts_severity"), GC_CONFIG_ALERT_SEVERITY)
+            ret_val, self._alerts_severity = self._validate_json(
+                action_result, config.get("alerts_severity"), GC_CONFIG_ALERT_SEVERITY
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
         # Fetch Max artifacts limit for single container
-        self._max_artifacts = self._validate_integers(action_result, config.get("max_artifacts", GC_DEFAULT_PAGE_SIZE), GC_CONFIG_MAX_ARTIFACTS)
+        self._max_artifacts = self._validate_integers(
+            action_result,
+            config.get("max_artifacts", GC_DEFAULT_PAGE_SIZE),
+            GC_CONFIG_MAX_ARTIFACTS,
+        )
         if self._max_artifacts is None:
             return action_result.get_status()
 
         # Fetch max results(page size) for the manual/scheduled poll
         if self._is_poll_now:
             self._max_results = self._validate_integers(
-                action_result, config.get("max_results_poll_now", GC_DEFAULT_PAGE_SIZE), GC_CONFIG_MAX_LIMIT_POLL_NOW
+                action_result,
+                config.get("max_results_poll_now", GC_DEFAULT_PAGE_SIZE),
+                GC_CONFIG_MAX_LIMIT_POLL_NOW,
             )
             if self._max_results is None:
                 return action_result.get_status()
         else:
             self._max_results = self._validate_integers(
-                action_result, config.get("max_results_scheduled_poll", GC_DEFAULT_PAGE_SIZE), GC_CONFIG_MAX_LIMIT_POLL
+                action_result,
+                config.get("max_results_scheduled_poll", GC_DEFAULT_PAGE_SIZE),
+                GC_CONFIG_MAX_LIMIT_POLL,
             )
             if self._max_results is None:
                 return action_result.get_status()
@@ -1952,14 +2126,18 @@ class ChronicleConnector(BaseConnector):
         # Check for given start time is not before 1970-01-01T00:00:00Z
         ret_val = self._check_invalid_since_utc_time(action_result, start_time)
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"{action_result.get_message()} {GC_ON_POLL_INVALID_TIME_ERROR}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{action_result.get_message()} {GC_ON_POLL_INVALID_TIME_ERROR}"
+            ), None
 
         # Taking current UTC time as end time
         end_time = datetime.utcnow()
 
         # Checking future date
         if start_time >= end_time:
-            return action_result.set_status(phantom.APP_ERROR, GC_GREATER_EQUAL_TIME_ERROR.format(GC_CONFIG_TIME_POLL_NOW)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, GC_GREATER_EQUAL_TIME_ERROR.format(GC_CONFIG_TIME_POLL_NOW)
+            ), None
 
         return phantom.APP_SUCCESS, end_time
 
@@ -1979,26 +2157,39 @@ class ChronicleConnector(BaseConnector):
                 # Check date format for '<digit><d/h/m/s>' format
                 if self._check_timerange(value.lower()):
                     # Derive time period using time range
-                    ret_val, start_date, end_date = self._derive_time_period(action_result, value.lower())
+                    ret_val, start_date, end_date = self._derive_time_period(
+                        action_result, value.lower()
+                    )
                     if phantom.is_fail(ret_val):
-                        return action_result.set_status(phantom.APP_ERROR, GC_ON_POLL_INVALID_TIME_ERROR), None
+                        return action_result.set_status(
+                            phantom.APP_ERROR, GC_ON_POLL_INVALID_TIME_ERROR
+                        ), None
 
                     # Return time period
                     return phantom.APP_SUCCESS, [start_date, end_date]
                 else:
                     # Given time range value not matched with any of the possible format of date
-                    return action_result.set_status(phantom.APP_ERROR, GC_ON_POLL_INVALID_TIME_ERROR), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, GC_ON_POLL_INVALID_TIME_ERROR
+                    ), None
             except OverflowError:
-                return action_result.set_status(phantom.APP_ERROR, f"{GC_UTC_SINCE_TIME_ERROR} {GC_ON_POLL_INVALID_TIME_ERROR}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"{GC_UTC_SINCE_TIME_ERROR} {GC_ON_POLL_INVALID_TIME_ERROR}"
+                ), None
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"{GC_ON_POLL_INVALID_TIME_ERROR} Error: {e!s}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"{GC_ON_POLL_INVALID_TIME_ERROR} Error: {e!s}"
+                ), None
 
         # Derive end time
         ret_val, end_time = self._derive_end_time(action_result, time)
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return phantom.APP_SUCCESS, [time.strftime(GC_DATE_FORMAT), end_time.strftime(GC_DATE_FORMAT)]
+        return phantom.APP_SUCCESS, [
+            time.strftime(GC_DATE_FORMAT),
+            end_time.strftime(GC_DATE_FORMAT),
+        ]
 
     def _validate_time_range_poll_now(self, action_result, value):
         """Derive the start time and end time using given time range asset configuration parameter.
@@ -2011,7 +2202,9 @@ class ChronicleConnector(BaseConnector):
         """
         if "," in value:
             # Checking date format for 'start_time, end_time' format
-            ret_val, time = self._validate_comma_separated(action_result, value, GC_CONFIG_TIME_RANGE_POLL_NOW, is_date=True)
+            ret_val, time = self._validate_comma_separated(
+                action_result, value, GC_CONFIG_TIME_RANGE_POLL_NOW, is_date=True
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None, None
             return phantom.APP_SUCCESS, time[0], time[1]
@@ -2041,8 +2234,12 @@ class ChronicleConnector(BaseConnector):
                 start_time = start_time.strftime(GC_DATE_FORMAT)
                 self.debug_print(f"Backdated the start_time to {start_time}")
             except Exception as e:
-                self.debug_print(f"Failed to parse the backdate_time asset configuration parameter. Error: {e!s}")
-                self.debug_print(f"Skipping backdate_time and using the last_run_time. Error: {e!s}")
+                self.debug_print(
+                    f"Failed to parse the backdate_time asset configuration parameter. Error: {e!s}"
+                )
+                self.debug_print(
+                    f"Skipping backdate_time and using the last_run_time. Error: {e!s}"
+                )
                 return start_time
         return start_time
 
@@ -2069,10 +2266,15 @@ class ChronicleConnector(BaseConnector):
         # If manual poll check only for given time range and return with calculated time range as per given asset params
         if self._is_poll_now:
             # Fetch time period
-            ret_val, start_time, end_time = self._validate_time_range_poll_now(action_result, config.get("time_range_poll_now", "3d"))
+            ret_val, start_time, end_time = self._validate_time_range_poll_now(
+                action_result, config.get("time_range_poll_now", "3d")
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
-            start_time_end_time_to_update = {GC_START_TIME_KEY: start_time, GC_END_TIME_KEY: end_time}
+            start_time_end_time_to_update = {
+                GC_START_TIME_KEY: start_time,
+                GC_END_TIME_KEY: end_time,
+            }
             self._time_dict = dict.fromkeys(self._time_dict, start_time_end_time_to_update)
             return phantom.APP_SUCCESS
 
@@ -2080,7 +2282,9 @@ class ChronicleConnector(BaseConnector):
         # Check date format for '<digit><d/h/m/s>' or 'start_time' format for given 'start_time_scheduled_poll' asset config
         # It will return list of start time and end time
         # And this time list will use whenever we have to consider run as first run
-        ret_val, time = self._validate_time_other_format(action_result, config.get("start_time_scheduled_poll", "1970-01-01T00:00:00Z"))
+        ret_val, time = self._validate_time_other_format(
+            action_result, config.get("start_time_scheduled_poll", "1970-01-01T00:00:00Z")
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -2117,11 +2321,19 @@ class ChronicleConnector(BaseConnector):
 
             if last_run_value:
                 backdate_time = config.get("backdate_time", "15m")
-                start_time = self._check_last_run_context(last_run_value, time[0], backdate_time, run_mode=run_mode)
-                self._time_dict.update({run_mode: {GC_START_TIME_KEY: start_time, GC_END_TIME_KEY: time[1]}})
+                start_time = self._check_last_run_context(
+                    last_run_value, time[0], backdate_time, run_mode=run_mode
+                )
+                self._time_dict.update(
+                    {run_mode: {GC_START_TIME_KEY: start_time, GC_END_TIME_KEY: time[1]}}
+                )
             else:
-                self.debug_print(f"Scheduled run for first time for {run_mode.replace('_', ' ').title()} ingestion run mode")
-                self._time_dict.update({run_mode: {GC_START_TIME_KEY: time[0], GC_END_TIME_KEY: time[1]}})
+                self.debug_print(
+                    f"Scheduled run for first time for {run_mode.replace('_', ' ').title()} ingestion run mode"
+                )
+                self._time_dict.update(
+                    {run_mode: {GC_START_TIME_KEY: time[0], GC_END_TIME_KEY: time[1]}}
+                )
                 if run_mode in self._run_mode:
                     # Set first_run as True
                     self._is_first_run[run_mode] = True
@@ -2151,7 +2363,9 @@ class ChronicleConnector(BaseConnector):
         # Check for date string format
         check, _ = self._check_date_format(last_run_time)
         if not check:
-            self.debug_print("Considering as first run as retrieved time value from the state file is in incorrect format")
+            self.debug_print(
+                "Considering as first run as retrieved time value from the state file is in incorrect format"
+            )
             first_run = True
             start_time = first_run_time
         else:
@@ -2222,7 +2436,9 @@ class ChronicleConnector(BaseConnector):
                 "udmEvent": alert_info.get("udmEvent"),
             }
             # Check if the user_alert was already fetched and ingested in the previous run
-            if not self._check_last_run_hash(last_run_user_alert_hash_digest, curr_run_user_alert_hash_digest, user_alert):
+            if not self._check_last_run_hash(
+                last_run_user_alert_hash_digest, curr_run_user_alert_hash_digest, user_alert
+            ):
                 user_alerts.append(user_alert)
 
         self._pending_hash_digests[GC_RM_USER_ALERTS].extend(curr_run_user_alert_hash_digest)
@@ -2264,13 +2480,19 @@ class ChronicleConnector(BaseConnector):
                 # Parse user_alerts infos for particular user
                 results = self._parse_user_alert_info(user_alert.get("alertInfos", []), user)
             except Exception as e:
-                self.debug_print(f"Exception occurred while parsing user_alerts response. Error: {e!s}")
-                self.debug_print(f"Ignoring user_alert infos for userIndicator: '{user[0][0]}' and userValue: '{user[0][1]}'")
+                self.debug_print(
+                    f"Exception occurred while parsing user_alerts response. Error: {e!s}"
+                )
+                self.debug_print(
+                    f"Ignoring user_alert infos for userIndicator: '{user[0][0]}' and userValue: '{user[0][1]}'"
+                )
 
             # Add user_alerts into final results
             user_alerts_results.extend(results)
 
-        self.debug_print(f"Total parsed user alerts after deduplication: {len(user_alerts_results)}")
+        self.debug_print(
+            f"Total parsed user alerts after deduplication: {len(user_alerts_results)}"
+        )
 
         return user_alerts_results
 
@@ -2291,8 +2513,13 @@ class ChronicleConnector(BaseConnector):
 
         for alert_info in alert_infos:
             # Ignore alerts which alert has configured severity to ingest
-            if self._alerts_severity and alert_info.get("severity", "").lower() not in self._alerts_severity:
-                self.debug_print(f"Ignored alert: {alert_info.get('name', '')} which has severity: {alert_info.get('severity', '')}")
+            if (
+                self._alerts_severity
+                and alert_info.get("severity", "").lower() not in self._alerts_severity
+            ):
+                self.debug_print(
+                    f"Ignored alert: {alert_info.get('name', '')} which has severity: {alert_info.get('severity', '')}"
+                )
                 continue
 
             # Create 'cef' type artifact for individual alert by adding corresponding asset infos with alert infos
@@ -2309,7 +2536,9 @@ class ChronicleConnector(BaseConnector):
             }
 
             # Check if the alert was already fetched and ingested in the previous run
-            if not self._check_last_run_hash(last_run_alert_hash_digest, curr_run_alert_hash_digest, alert):
+            if not self._check_last_run_hash(
+                last_run_alert_hash_digest, curr_run_alert_hash_digest, alert
+            ):
                 alerts.append(alert)
 
         self._pending_hash_digests[GC_RM_ASSET_ALERTS].extend(curr_run_alert_hash_digest)
@@ -2352,7 +2581,9 @@ class ChronicleConnector(BaseConnector):
                 results = self._parse_alert_info(alert.get("alertInfos", []), asset)
             except Exception as e:
                 self.debug_print(f"Exception occurred while parsing alerts response. Error: {e!s}")
-                self.debug_print(f"Ignoring alert infos for assetIndicator: '{asset[0][0]}' and assetValue: '{asset[0][1]}'")
+                self.debug_print(
+                    f"Ignoring alert infos for assetIndicator: '{asset[0][0]}' and assetValue: '{asset[0][1]}'"
+                )
 
             # Add alerts into final results
             alerts_results.extend(results)
@@ -2380,7 +2611,9 @@ class ChronicleConnector(BaseConnector):
         # Parse information from received IoC sources
         for source in ioc.get("sources", []):
             sources.append(source.get("source", ""))
-            confidence_str.append(source.get("confidenceScore", {}).get("normalizedConfidenceScore", "unknown"))
+            confidence_str.append(
+                source.get("confidenceScore", {}).get("normalizedConfidenceScore", "unknown")
+            )
             confidence_int.append(source.get("confidenceScore", {}).get("intRawConfidenceScore", 0))
             severity.append(source.get("rawSeverity", ""))
             category.append(source.get("category", ""))
@@ -2389,8 +2622,12 @@ class ChronicleConnector(BaseConnector):
         try:
             confidence_int = list(map(lambda x: str(x), confidence_int))
         except Exception as e:
-            self.debug_print(f"Error occurred while converting intRawConfidenceScore value to 'str' type from 'int' type. Error: {e!s}")
-            self.debug_print(f"Ignoring intRawConfidenceScore value from all the sources for IoC domain: {artifact[0][1]}")
+            self.debug_print(
+                f"Error occurred while converting intRawConfidenceScore value to 'str' type from 'int' type. Error: {e!s}"
+            )
+            self.debug_print(
+                f"Ignoring intRawConfidenceScore value from all the sources for IoC domain: {artifact[0][1]}"
+            )
             # Ignore all the intRawConfidenceScore
             confidence_int = list()
 
@@ -2461,7 +2698,9 @@ class ChronicleConnector(BaseConnector):
                 result = self._parse_ioc_info(ioc, artifact)
             except Exception as e:
                 self.debug_print(f"Exception occurred while parsing IoCs response. Error: {e!s}")
-                self.debug_print(f"Ignoring IoC match for artifactIndicator: '{artifact[0][0]}' and artifactValue: '{artifact[0][1]}'")
+                self.debug_print(
+                    f"Ignoring IoC match for artifactIndicator: '{artifact[0][0]}' and artifactValue: '{artifact[0][1]}'"
+                )
 
             # Add alerts into final results
             if result:
@@ -2524,7 +2763,9 @@ class ChronicleConnector(BaseConnector):
         rule_ids_with_partial_detections = response.get("rule_ids_with_partial_detections", [])
 
         if invalid_rule_ids:
-            invalid_rule_ids_str = list(map(lambda invalid_rule: invalid_rule["rule_id"], invalid_rule_ids))
+            invalid_rule_ids_str = list(
+                map(lambda invalid_rule: invalid_rule["rule_id"], invalid_rule_ids)
+            )
             invalid_rule_ids_str = ", ".join(invalid_rule_ids_str)
             self.debug_print(f"Following Rule ID(s) are not valid:\n{invalid_rule_ids_str}")
             self.debug_print("No detections were fetched for them")
@@ -2532,12 +2773,20 @@ class ChronicleConnector(BaseConnector):
             self.save_progress("No detections were fetched for them")
 
         if rule_ids_with_partial_detections:
-            map_func = lambda rule_ids_with_partial_detection: rule_ids_with_partial_detection["rule_id"]
-            rule_ids_with_partial_detections_str = list(map(map_func, rule_ids_with_partial_detections))
+            map_func = lambda rule_ids_with_partial_detection: rule_ids_with_partial_detection[
+                "rule_id"
+            ]
+            rule_ids_with_partial_detections_str = list(
+                map(map_func, rule_ids_with_partial_detections)
+            )
             rule_ids_with_partial_detections_str = ", ".join(rule_ids_with_partial_detections_str)
-            self.debug_print(f"Detections maybe missing for the following Rule ID(s):\n{rule_ids_with_partial_detections_str}")
+            self.debug_print(
+                f"Detections maybe missing for the following Rule ID(s):\n{rule_ids_with_partial_detections_str}"
+            )
             self.debug_print(GC_RATE_LIMIT_EXCEEDED)
-            self.save_progress(f"Detections maybe missing for the following Rule ID(s):\n{rule_ids_with_partial_detections_str}")
+            self.save_progress(
+                f"Detections maybe missing for the following Rule ID(s):\n{rule_ids_with_partial_detections_str}"
+            )
             self.save_progress(GC_RATE_LIMIT_EXCEEDED)
 
         last_run_detections_hash_digest = self._last_run_hash_digests.get(run_mode, list())
@@ -2545,7 +2794,9 @@ class ChronicleConnector(BaseConnector):
 
         for detection_info in detections:
             # Check if the detection was already fetched and ingested in the previous run
-            if self._check_last_run_hash(last_run_detections_hash_digest, curr_run_detections_hash_digest, detection_info):
+            if self._check_last_run_hash(
+                last_run_detections_hash_digest, curr_run_detections_hash_digest, detection_info
+            ):
                 continue
             collection_elements = detection_info.get("collectionElements", [])
 
@@ -2571,11 +2822,15 @@ class ChronicleConnector(BaseConnector):
 
         self._pending_hash_digests[run_mode].extend(curr_run_detections_hash_digest)
 
-        self.debug_print(f"Total parsed {run_mode} detections after deduplication: {len(parsed_detections)}")
+        self.debug_print(
+            f"Total parsed {run_mode} detections after deduplication: {len(parsed_detections)}"
+        )
 
         return parsed_detections
 
-    def _fetch_rules_and_detections(self, action_result, client, rule_ids, alert_state, time_param, limit):
+    def _fetch_rules_and_detections(
+        self, action_result, client, rule_ids, alert_state, time_param, limit
+    ):
         """Fetch a list of detections for the specified version of the given rule that is created in the Chronicle Detection Engine.
         This method will be used for On Poll action.
 
@@ -2599,7 +2854,9 @@ class ChronicleConnector(BaseConnector):
                 ret_val, response = self._fetch_rules(action_result, client)
                 if phantom.is_fail(ret_val):
                     return action_result.get_status(), None, None
-                filtered_rules = list(filter(lambda rule: rule.get("liveRuleEnabled") is True, response))
+                filtered_rules = list(
+                    filter(lambda rule: rule.get("liveRuleEnabled") is True, response)
+                )
                 rule_ids = set(map(lambda rule: rule.get("ruleId"), filtered_rules))
             else:
                 # Generate list of Rule IDs from the comma-separated string of rule_ids
@@ -2608,7 +2865,9 @@ class ChronicleConnector(BaseConnector):
 
         self.debug_print(f"Total rule ID(s) for which detections will be fetched: {len(rule_ids)}")
 
-        ret_val, detections = self._fetch_detections(action_result, client, rule_ids, alert_state, time_param, limit)
+        ret_val, detections = self._fetch_detections(
+            action_result, client, rule_ids, alert_state, time_param, limit
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None, None
@@ -2646,7 +2905,9 @@ class ChronicleConnector(BaseConnector):
         if GC_RM_ASSET_ALERTS in self._run_mode:
             start_time = self._time_dict[GC_RM_ASSET_ALERTS][GC_START_TIME_KEY]
             end_time = self._time_dict[GC_RM_ASSET_ALERTS][GC_END_TIME_KEY]
-            ret_val, response = self._fetch_alerts(action_result, client, start_time, end_time, self._max_results)
+            ret_val, response = self._fetch_alerts(
+                action_result, client, start_time, end_time, self._max_results
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
@@ -2659,7 +2920,9 @@ class ChronicleConnector(BaseConnector):
         if GC_RM_USER_ALERTS in self._run_mode:
             start_time = self._time_dict[GC_RM_USER_ALERTS][GC_START_TIME_KEY]
             end_time = self._time_dict[GC_RM_USER_ALERTS][GC_END_TIME_KEY]
-            ret_val, response = self._fetch_alerts(action_result, client, start_time, end_time, self._max_results)
+            ret_val, response = self._fetch_alerts(
+                action_result, client, start_time, end_time, self._max_results
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
@@ -2671,7 +2934,9 @@ class ChronicleConnector(BaseConnector):
         # Fetch IoCs data
         if GC_RM_IOC_DOMAINS in self._run_mode:
             start_time = self._time_dict[GC_RM_IOC_DOMAINS][GC_START_TIME_KEY]
-            ret_val, response = self._fetch_iocs(action_result, client, start_time, self._max_results)
+            ret_val, response = self._fetch_iocs(
+                action_result, client, start_time, self._max_results
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
@@ -2694,20 +2959,34 @@ class ChronicleConnector(BaseConnector):
             return action_result.get_status(), None
 
         # Parse Alerting Detections response
-        results.update({GC_RM_ALERTING_DETECTIONS: self._parse_detections_response(response, run_mode=GC_RM_ALERTING_DETECTIONS)})
+        results.update(
+            {
+                GC_RM_ALERTING_DETECTIONS: self._parse_detections_response(
+                    response, run_mode=GC_RM_ALERTING_DETECTIONS
+                )
+            }
+        )
         response = dict()
 
         # Fetch Not-Alerting Detections data
         if GC_RM_NOT_ALERTING_DETECTIONS in self._run_mode:
             alert_state = "NOT_ALERTING"
             time_param = self._time_dict[GC_RM_NOT_ALERTING_DETECTIONS]
-            ret_val, response, _ = self._fetch_rules_and_detections(action_result, client, rule_ids, alert_state, time_param, self._max_results)
+            ret_val, response, _ = self._fetch_rules_and_detections(
+                action_result, client, rule_ids, alert_state, time_param, self._max_results
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
         # Parse Not-Alerting Detections response
-        results.update({GC_RM_NOT_ALERTING_DETECTIONS: self._parse_detections_response(response, run_mode=GC_RM_NOT_ALERTING_DETECTIONS)})
+        results.update(
+            {
+                GC_RM_NOT_ALERTING_DETECTIONS: self._parse_detections_response(
+                    response, run_mode=GC_RM_NOT_ALERTING_DETECTIONS
+                )
+            }
+        )
 
         return phantom.APP_SUCCESS, results
 
@@ -2746,8 +3025,14 @@ class ChronicleConnector(BaseConnector):
         container = resp_json.get("data", resp_json)
         if isinstance(container, list):
             container = container[0] if container else None
-        if not isinstance(container, dict) or container.get("id") != cid or not container.get("name", "").startswith(f"{name} "):
-            self.debug_print("Recorded ingestion container is missing or no longer matches this run mode")
+        if (
+            not isinstance(container, dict)
+            or container.get("id") != cid
+            or not container.get("name", "").startswith(f"{name} ")
+        ):
+            self.debug_print(
+                "Recorded ingestion container is missing or no longer matches this run mode"
+            )
             self._state.get("ingest_container_ids", {}).pop(name, None)
             return phantom.APP_ERROR, None, count
 
@@ -2761,12 +3046,16 @@ class ChronicleConnector(BaseConnector):
             count = int(self._max_artifacts) - int(artifact_count)
             # Not having space in latest container or exceed a configured limit for artifacts
             if count <= 0:
-                self.debug_print("Not having enough space for the artifacts in the existing container")
+                self.debug_print(
+                    "Not having enough space for the artifacts in the existing container"
+                )
                 self._state.get("ingest_container_ids", {}).pop(name, None)
                 cid = None
                 count = None
         except Exception as e:
-            self.debug_print(f"Error occurred while calculating remaining container space. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while calculating remaining container space. Error: {e!s}"
+            )
             cid = None
             count = None
 
@@ -2962,9 +3251,16 @@ class ChronicleConnector(BaseConnector):
             self.debug_print(f"save_artifacts returns, value: {ret_val}, reason: {message}")
         else:
             container = dict()
-            container.update({"name": f"{key} {datetime.utcnow().strftime(GC_DATE_FORMAT)}", "artifacts": artifacts})
+            container.update(
+                {
+                    "name": f"{key} {datetime.utcnow().strftime(GC_DATE_FORMAT)}",
+                    "artifacts": artifacts,
+                }
+            )
             ret_val, message, cid = self.save_container(container)
-            self.debug_print(f"save_container (with artifacts) returns, value: {ret_val}, reason: {message}, id: {cid}")
+            self.debug_print(
+                f"save_container (with artifacts) returns, value: {ret_val}, reason: {message}, id: {cid}"
+            )
             if phantom.is_success(ret_val) and cid:
                 self._state.setdefault("ingest_container_ids", {})[key] = cid
 
@@ -3004,7 +3300,10 @@ class ChronicleConnector(BaseConnector):
             start = count
 
         # Divide artifacts list into chunks which length equals to max_artifacts configured in the asset
-        artifacts = [results[i : i + self._max_artifacts] for i in range(start, len(results), self._max_artifacts)]
+        artifacts = [
+            results[i : i + self._max_artifacts]
+            for i in range(start, len(results), self._max_artifacts)
+        ]
 
         for artifacts_list in artifacts:
             ret_val = self._ingest_artifacts(artifacts_list, key)
@@ -3024,7 +3323,9 @@ class ChronicleConnector(BaseConnector):
         Returns:
             :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
-        self.debug_print(f"Ingesting {len(artifacts)} artifacts for {key} results into the {'existing' if cid else 'new'} container")
+        self.debug_print(
+            f"Ingesting {len(artifacts)} artifacts for {key} results into the {'existing' if cid else 'new'} container"
+        )
         ret_val, message, cid = self._save_ingested(artifacts, key, cid=cid)
 
         if phantom.is_fail(ret_val):
@@ -3078,8 +3379,12 @@ class ChronicleConnector(BaseConnector):
             user_alerts = self._create_user_alert_artifacts(user_alerts)
             self.debug_print(f"Total User Alerts artifacts created: {len(user_alerts)}")
         except Exception as e:
-            self.debug_print(f"Error occurred while creating artifacts for user alerts. Error: {e!s}")
-            self.save_progress(f"Error occurred while creating artifacts for user alerts. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while creating artifacts for user alerts. Error: {e!s}"
+            )
+            self.save_progress(
+                f"Error occurred while creating artifacts for user alerts. Error: {e!s}"
+            )
             # Make alerts as empty list
             user_alerts = list()
             self._failed_run_modes.add(GC_RM_USER_ALERTS)
@@ -3087,22 +3392,38 @@ class ChronicleConnector(BaseConnector):
         # Create artifacts from the alerting detections results
         try:
             self.debug_print("Try to create artifacts for the detections")
-            alerting_detections, not_alerting_detections = self._create_detection_artifacts(alerting_detections, not_alerting_detections)
-            self.debug_print(f"Total Alerting detection artifacts created: {len(alerting_detections)}")
-            self.debug_print(f"Total Not-alerting detection artifacts created: {len(not_alerting_detections)}")
+            alerting_detections, not_alerting_detections = self._create_detection_artifacts(
+                alerting_detections, not_alerting_detections
+            )
+            self.debug_print(
+                f"Total Alerting detection artifacts created: {len(alerting_detections)}"
+            )
+            self.debug_print(
+                f"Total Not-alerting detection artifacts created: {len(not_alerting_detections)}"
+            )
         except Exception as e:
-            self.debug_print(f"Error occurred while creating artifacts for detections. Error: {e!s}")
-            self.save_progress(f"Error occurred while creating artifacts for detections. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while creating artifacts for detections. Error: {e!s}"
+            )
+            self.save_progress(
+                f"Error occurred while creating artifacts for detections. Error: {e!s}"
+            )
             alerting_detections = list()
             not_alerting_detections = list()
-            self._failed_run_modes.update({GC_RM_ALERTING_DETECTIONS, GC_RM_NOT_ALERTING_DETECTIONS})
+            self._failed_run_modes.update(
+                {GC_RM_ALERTING_DETECTIONS, GC_RM_NOT_ALERTING_DETECTIONS}
+            )
 
         save_operations = (
             (iocs, GC_RM_IOC_DOMAINS, GC_IOC_RUN_MODE_KEY),
             (alerts, GC_RM_ASSET_ALERTS, GC_ALERT_RUN_MODE_KEY),
             (user_alerts, GC_RM_USER_ALERTS, GC_USER_ALERT_RUN_MODE_KEY),
             (alerting_detections, GC_RM_ALERTING_DETECTIONS, GC_ALERTING_DETECTION_RUN_MODE_KEY),
-            (not_alerting_detections, GC_RM_NOT_ALERTING_DETECTIONS, GC_NOT_ALERTING_DETECTION_RUN_MODE_KEY),
+            (
+                not_alerting_detections,
+                GC_RM_NOT_ALERTING_DETECTIONS,
+                GC_NOT_ALERTING_DETECTION_RUN_MODE_KEY,
+            ),
         )
         for artifacts, run_mode, key in save_operations:
             if run_mode not in self._run_mode or run_mode in self._failed_run_modes:
@@ -3118,7 +3439,9 @@ class ChronicleConnector(BaseConnector):
 
         if self._failed_run_modes:
             failed_modes = ", ".join(sorted(self._failed_run_modes))
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to ingest all results for run mode(s): {failed_modes}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to ingest all results for run mode(s): {failed_modes}"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -3134,7 +3457,9 @@ class ChronicleConnector(BaseConnector):
             # Keep one latest container id per fixed ingestion run-mode label. This
             # state is bounded by GC_RM_ON_POLL_DICT and does not grow per container.
             self._state["ingest_container_ids"] = {
-                key: value for key, value in self._state["ingest_container_ids"].items() if key in GC_RM_ON_POLL_DICT and value
+                key: value
+                for key, value in self._state["ingest_container_ids"].items()
+                if key in GC_RM_ON_POLL_DICT and value
             }
 
         for run_mode, hashes in self._pending_hash_digests.items():
@@ -3151,7 +3476,9 @@ class ChronicleConnector(BaseConnector):
         # As end_alert_time has current time, we are saving current time as last run time for both alert and IoCs.
         for run_mode in self._run_mode:
             if run_mode not in self._failed_run_modes:
-                self._state[f"last_run_{run_mode}_time"] = self._time_dict.get(run_mode, {}).get(GC_END_TIME_KEY)
+                self._state[f"last_run_{run_mode}_time"] = self._time_dict.get(run_mode, {}).get(
+                    GC_END_TIME_KEY
+                )
 
         return phantom.APP_SUCCESS
 
@@ -3177,7 +3504,9 @@ class ChronicleConnector(BaseConnector):
         self._failed_run_modes = set()
 
         # Fetch ingestion run mode
-        self._run_mode = GC_RM_ON_POLL_DICT.get(config.get("run_mode", "All"), DEFAULT_ALL_MODE_LIST)
+        self._run_mode = GC_RM_ON_POLL_DICT.get(
+            config.get("run_mode", "All"), DEFAULT_ALL_MODE_LIST
+        )
 
         # Fetch run_automation flag
         self._run_automation = config.get("run_automation", False)
@@ -3214,7 +3543,9 @@ class ChronicleConnector(BaseConnector):
         # Save state as per the configured ingestion run mode
         state_ret_val = self._save_state()
         if phantom.is_fail(state_ret_val):
-            self.debug_print("Failed to save the last run state as per the given ingestion run mode")
+            self.debug_print(
+                "Failed to save the last run state as per the given ingestion run mode"
+            )
             return action_result.get_status()
 
         if phantom.is_fail(ret_val):
@@ -3318,7 +3649,9 @@ class ChronicleConnector(BaseConnector):
         config = self.get_config()
 
         # Service account json file contents initialization
-        ret_val, self._key_dict = self._validate_json(self, config[GC_KEY_JSON_KEY], GC_CONFIG_KEY_DICT_KEY, is_dict=True)
+        ret_val, self._key_dict = self._validate_json(
+            self, config[GC_KEY_JSON_KEY], GC_CONFIG_KEY_DICT_KEY, is_dict=True
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
 
@@ -3326,20 +3659,27 @@ class ChronicleConnector(BaseConnector):
         self._base_url = re.sub("/v\\d", "", config[GC_BASE_URL_KEY], count=1)
 
         # Scope for Google Chronicle search API
-        ret_val, self._scopes = self._validate_json(self, config[GC_SCOPE_KEY], GC_CONFIG_SCOPE_KEY, is_lower=False)
+        ret_val, self._scopes = self._validate_json(
+            self, config[GC_SCOPE_KEY], GC_CONFIG_SCOPE_KEY, is_lower=False
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
 
         # Validate the 'wait_timeout_period' config parameter
         self._wait_timeout_period = self._validate_integers(
-            self, config.get(GC_WAIT_TIMEOUT_PERIOD_KEY, GC_DEFAULT_WAIT_TIMEOUT_PERIOD), GC_CONFIG_WAIT_TIMEOUT_PERIOD_KEY
+            self,
+            config.get(GC_WAIT_TIMEOUT_PERIOD_KEY, GC_DEFAULT_WAIT_TIMEOUT_PERIOD),
+            GC_CONFIG_WAIT_TIMEOUT_PERIOD_KEY,
         )
         if self._wait_timeout_period is None:
             return self.get_status()
 
         # Validate the 'no_of_retries' config parameter
         self._no_of_retries = self._validate_integers(
-            self, config.get(GC_NO_OF_RETRIES_KEY, GC_NUMBER_OF_RETRIES), GC_CONFIG_NO_OF_RETRIES_KEY, True
+            self,
+            config.get(GC_NO_OF_RETRIES_KEY, GC_NUMBER_OF_RETRIES),
+            GC_CONFIG_NO_OF_RETRIES_KEY,
+            True,
         )
         if self._no_of_retries is None:
             return self.get_status()
@@ -3392,7 +3732,8 @@ def main():
             login_url = ChronicleConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify)  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            r = requests.get(login_url, verify=verify)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()

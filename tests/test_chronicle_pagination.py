@@ -54,7 +54,9 @@ class ChroniclePaginationTest(unittest.TestCase):
         cls.connector_module = _load_connector_module()
 
     def test_v2_page_cap_returns_action_error(self):
-        connector = self.connector_module.ChronicleConnector.__new__(self.connector_module.ChronicleConnector)
+        connector = self.connector_module.ChronicleConnector.__new__(
+            self.connector_module.ChronicleConnector
+        )
         connector.get_action_identifier = MagicMock(return_value="on_poll")
         connector.debug_print = MagicMock()
 
@@ -63,7 +65,10 @@ class ChroniclePaginationTest(unittest.TestCase):
         def make_rest_call(_action_result, _client, _endpoint):
             nonlocal request_count
             request_count += 1
-            return self.connector_module.phantom.APP_SUCCESS, {"rules": [], "nextPageToken": f"token-{request_count}"}
+            return self.connector_module.phantom.APP_SUCCESS, {
+                "rules": [],
+                "nextPageToken": f"token-{request_count}",
+            }
 
         connector._make_rest_call = make_rest_call
         action_result = MagicMock()

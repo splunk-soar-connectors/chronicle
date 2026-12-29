@@ -70,7 +70,13 @@ GC_RM_ON_POLL_DICT = {
     GC_ALERTING_DETECTION_RUN_MODE_KEY: [GC_RM_ALERTING_DETECTIONS],
     GC_NOT_ALERTING_DETECTION_RUN_MODE_KEY: [GC_RM_NOT_ALERTING_DETECTIONS],
     "All Detections": [GC_RM_ALERTING_DETECTIONS, GC_RM_NOT_ALERTING_DETECTIONS],
-    "All": [GC_RM_IOC_DOMAINS, GC_RM_ASSET_ALERTS, GC_RM_USER_ALERTS, GC_RM_ALERTING_DETECTIONS, GC_RM_NOT_ALERTING_DETECTIONS],
+    "All": [
+        GC_RM_IOC_DOMAINS,
+        GC_RM_ASSET_ALERTS,
+        GC_RM_USER_ALERTS,
+        GC_RM_ALERTING_DETECTIONS,
+        GC_RM_NOT_ALERTING_DETECTIONS,
+    ],
 }
 # Define your constants here
 GC_SCOPE_KEY = "scopes"
@@ -93,12 +99,20 @@ GC_CONFIG_KEY_DICT_KEY = "'Contents of service account JSON file' asset configur
 GC_CONFIG_SCOPE_KEY = "'Chronicle API Scope' asset configuration"
 GC_CONFIG_MALICIOUS_CATEGORY = "'Malicious Categories for Reputation' asset configuration"
 GC_CONFIG_MALICIOUS_SEVERITY = "'Malicious Severity for Reputation' asset configuration"
-GC_CONFIG_MALICIOUS_STR_CONFIDENCE = "'Malicious Str Confidence Score for Reputation' asset configuration"
-GC_CONFIG_MALICIOUS_INT_CONFIDENCE = "'Malicious Int Confidence Score Range for Reputation' asset configuration"
+GC_CONFIG_MALICIOUS_STR_CONFIDENCE = (
+    "'Malicious Str Confidence Score for Reputation' asset configuration"
+)
+GC_CONFIG_MALICIOUS_INT_CONFIDENCE = (
+    "'Malicious Int Confidence Score Range for Reputation' asset configuration"
+)
 GC_CONFIG_SUSPICIOUS_CATEGORY = "'Suspicious Categories for Reputation' asset configuration"
 GC_CONFIG_SUSPICIOUS_SEVERITY = "'Suspicious Severity for Reputation' asset configuration"
-GC_CONFIG_SUSPICIOUS_STR_CONFIDENCE = "'Suspicious Str Confidence Score for Reputation' asset configuration"
-GC_CONFIG_SUSPICIOUS_INT_CONFIDENCE = "'Suspicious Int Confidence Score Range for Reputation' asset configuration"
+GC_CONFIG_SUSPICIOUS_STR_CONFIDENCE = (
+    "'Suspicious Str Confidence Score for Reputation' asset configuration"
+)
+GC_CONFIG_SUSPICIOUS_INT_CONFIDENCE = (
+    "'Suspicious Int Confidence Score Range for Reputation' asset configuration"
+)
 GC_CONFIG_ALERT_SEVERITY = "'Alert Severity to Ingest Alerts' asset configuration"
 GC_CONFIG_MAX_ARTIFACTS = "'Max allowed artifacts in a single container' asset configuration"
 GC_CONFIG_MAX_LIMIT_POLL_NOW = "'Max results for POLL NOW' asset configuration"
@@ -113,20 +127,34 @@ GC_API_PAGE_SIZE = 1000
 GC_PAGINATION_PAGE_SLACK = 10
 
 # Errors
-GC_TECHNICAL_ERROR = "Technical Error while making an API call to Chronicle. Empty response received"
-GC_RESPONSE_ERROR = "Retrieved unknown response while making an API call to Chronicle. Unknown response received"
+GC_TECHNICAL_ERROR = (
+    "Technical Error while making an API call to Chronicle. Empty response received"
+)
+GC_RESPONSE_ERROR = (
+    "Retrieved unknown response while making an API call to Chronicle. Unknown response received"
+)
 
 GC_UNABLE_CREATE_CLIENT_ERROR = "Unable to create Chronicle API client"
 GC_PARSE_TIME_PARAM_ERROR = "Error occurred while parsing time parameters"
 GC_INTERNAL_SERVER_ERROR = "Internal server error occurred, please try again later"
-GC_INVALID_RESPONSE_FORMAT = "Invalid response format while making an API call to Chronicle. Response not in JSON format."
+GC_INVALID_RESPONSE_FORMAT = (
+    "Invalid response format while making an API call to Chronicle. Response not in JSON format."
+)
 GC_RATE_LIMIT_EXCEEDED = "API rate limit exceeded. Please try after sometime."
-GC_INVALID_ERROR_RESPONSE_FORMAT = "Invalid error response received from Chronicle. Error response not in JSON format."
+GC_INVALID_ERROR_RESPONSE_FORMAT = (
+    "Invalid error response received from Chronicle. Error response not in JSON format."
+)
 GC_INVALID_INTEGER_ERROR_MSG = "Please provide a valid integer value in the {parameter} parameter."
-GC_LIMIT_VALIDATION_ALLOW_ZERO_MSG = "Please provide zero or positive integer value in the {parameter} parameter."
-GC_LIMIT_VALIDATION_MSG = "Please provide a valid non-zero positive integer value in the {parameter} parameter."
+GC_LIMIT_VALIDATION_ALLOW_ZERO_MSG = (
+    "Please provide zero or positive integer value in the {parameter} parameter."
+)
+GC_LIMIT_VALIDATION_MSG = (
+    "Please provide a valid non-zero positive integer value in the {parameter} parameter."
+)
 GC_TIME_RANGE_VALIDATION_MSG = "Please provide valid 'Time range' value in the action parameters. Format: <digit><d/h/m/s> e.g. 3d (three days)"
-GC_UTC_SINCE_TIME_ERROR = "Please provide time in the span of UTC time since Unix epoch 1970-01-01T00:00:00Z."
+GC_UTC_SINCE_TIME_ERROR = (
+    "Please provide time in the span of UTC time since Unix epoch 1970-01-01T00:00:00Z."
+)
 GC_INVALID_TIME_ERROR = "Invalid {0}, supports ISO date format only. e.g. 2019-10-17T00:00:00Z."
 GC_GREATER_TIME_ERROR = "Invalid {0}, can not be greater than current UTC time."
 GC_GREATER_EQUAL_TIME_ERROR = "Invalid {0}, can not be greater than or equal to current UTC time"
@@ -150,7 +178,11 @@ GC_STATE_FILE_CORRUPT_ERROR = (
 )
 GC_INVALID_RULE_IDS_MSG = "Provided Rule ID(s) are invalid. Please provide valid Rule ID(s)"
 GC_INVALID_REFERENCE_TIME_MSG = "Please provide valid reference time in the action parameter"
-GC_INVALID_INDICATOR_VALUE_MSG = "Received unexpected value for the 'asset indicator' action parameter"
+GC_INVALID_INDICATOR_VALUE_MSG = (
+    "Received unexpected value for the 'asset indicator' action parameter"
+)
 GC_ERROR_CODE_MSG = "Error code unavailable"
-GC_ERROR_MSG = "Unknown error occurred. Please check the asset configuration and|or action parameters"
+GC_ERROR_MSG = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters"
+)
 GC_PARSE_ERROR_MSG = "Unable to parse the error message. Please check the asset configuration and|or action parameters."
