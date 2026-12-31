@@ -298,9 +298,7 @@ class ChronicleConnector(BaseConnector):
         """
         # Check for format
         match = re.match(consts.GC_TIME_RANGE_PATTERN, value)
-        if match is None:
-            return False
-        return True
+        return match is not None
 
     def _check_invalid_since_utc_time(self, action_result, time):
         """Determine that given time is not before 1970-01-01T00:00:00Z.
