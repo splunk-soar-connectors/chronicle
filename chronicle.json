@@ -7,7 +7,7 @@
     "logo": "logo_chronicle.svg",
     "logo_dark": "logo_chronicle_dark.svg",
     "product_name": "Chronicle",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "Splunk",
     "license": "Copyright (c) 2020-2026 Splunk Inc.",
@@ -15,7 +15,7 @@
     "utctime_updated": "2026-12-30T05:22:45.438543Z",
     "package_name": "phantom_chronicle",
     "main_module": "chronicle_connector.py",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": true,
     "latest_tested_versions": [
         "v1.7.1"
@@ -2948,101 +2948,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "cachetools",
-                "input_file": "wheels/py3/cachetools-4.1.1-py3-none-any.whl"
-            },
-            {
-                "module": "cffi",
-                "input_file": "wheels/py39/cffi-2.0.0-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
-                "input_file_aarch64": "wheels/py39/cffi-2.0.0-cp39-cp39-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
-            },
-            {
-                "module": "cryptography",
-                "input_file": "wheels/py39/cryptography-50.0.0-cp39-abi3-manylinux_2_28_x86_64.whl",
-                "input_file_aarch64": "wheels/py39/cryptography-50.0.0-cp39-abi3-manylinux_2_28_aarch64.whl"
-            },
-            {
-                "module": "google_api_core",
-                "input_file": "wheels/py3/google_api_core-2.30.3-py3-none-any.whl"
-            },
-            {
-                "module": "google_api_python_client",
-                "input_file": "wheels/shared/google_api_python_client-2.154.0-py2.py3-none-any.whl"
-            },
-            {
-                "module": "google_auth",
-                "input_file": "wheels/py3/google_auth-2.50.0-py3-none-any.whl"
-            },
-            {
-                "module": "google_auth_httplib2",
-                "input_file": "wheels/py3/google_auth_httplib2-0.3.1-py3-none-any.whl"
-            },
-            {
-                "module": "google_auth_oauthlib",
-                "input_file": "wheels/shared/google_auth_oauthlib-0.4.1-py2.py3-none-any.whl"
-            },
-            {
-                "module": "googleapis_common_protos",
-                "input_file": "wheels/py3/googleapis_common_protos-1.75.0-py3-none-any.whl"
-            },
-            {
-                "module": "httplib2",
-                "input_file": "wheels/py3/httplib2-0.32.0-py3-none-any.whl"
-            },
-            {
-                "module": "oauth2client",
-                "input_file": "wheels/shared/oauth2client-4.1.3-py2.py3-none-any.whl"
-            },
-            {
-                "module": "oauthlib",
-                "input_file": "wheels/py3/oauthlib-3.3.1-py3-none-any.whl"
-            },
-            {
-                "module": "proto_plus",
-                "input_file": "wheels/py3/proto_plus-1.27.2-py3-none-any.whl"
-            },
-            {
-                "module": "protobuf",
-                "input_file": "wheels/py39/protobuf-6.33.6-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
-                "input_file_aarch64": "wheels/py39/protobuf-6.33.6-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
-            },
-            {
-                "module": "pyasn1",
-                "input_file": "wheels/shared/pyasn1-0.4.6-py2.py3-none-any.whl"
-            },
-            {
-                "module": "pyasn1_modules",
-                "input_file": "wheels/shared/pyasn1_modules-0.2.8-py2.py3-none-any.whl"
-            },
-            {
-                "module": "pycparser",
-                "input_file": "wheels/py3/pycparser-2.23-py3-none-any.whl"
-            },
-            {
-                "module": "pyparsing",
-                "input_file": "wheels/py3/pyparsing-3.3.2-py3-none-any.whl"
-            },
-            {
-                "module": "requests_oauthlib",
-                "input_file": "wheels/shared/requests_oauthlib-2.0.0-py2.py3-none-any.whl"
-            },
-            {
-                "module": "rsa",
-                "input_file": "wheels/py3/rsa-4.9-py3-none-any.whl"
-            },
-            {
-                "module": "typing_extensions",
-                "input_file": "wheels/py3/typing_extensions-4.16.0-py3-none-any.whl"
-            },
-            {
-                "module": "uritemplate",
-                "input_file": "wheels/py3/uritemplate-4.2.0-py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
