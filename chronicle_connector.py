@@ -1,4 +1,4 @@
-# File: chronicle_connector.py
+# This source file is chronicle_connector.py.
 # Copyright (c) 2020-2026 Splunk Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -3794,7 +3794,7 @@ def main():
             login_url = ChronicleConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout  # noqa: ERA001
             r = requests.get(login_url, verify=verify)
             csrftoken = r.cookies["csrftoken"]
 

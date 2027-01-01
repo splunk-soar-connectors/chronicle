@@ -1,4 +1,4 @@
-# File: chronicle_view.py
+# This source file is chronicle_view.py.
 # Copyright (c) 2020-2026 Splunk Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
