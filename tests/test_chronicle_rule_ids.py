@@ -25,7 +25,7 @@ class ChronicleRuleIdPatternTest(unittest.TestCase):
             "ru_12345678-1234-1234-1234-123456789abc@v_1_2",
         ):
             with self.subTest(rule_id=rule_id):
-                self.assertIsNotNone(re.fullmatch(GC_RULE_ID_PATTERN, rule_id))
+                assert re.fullmatch(GC_RULE_ID_PATTERN, rule_id) is not None
 
     def test_rejects_path_segments(self):
         for rule_id in (
@@ -36,4 +36,4 @@ class ChronicleRuleIdPatternTest(unittest.TestCase):
             "ru_12345678-1234-1234-1234-123456789abc%2f..",
         ):
             with self.subTest(rule_id=rule_id):
-                self.assertIsNone(re.fullmatch(GC_RULE_ID_PATTERN, rule_id))
+                assert re.fullmatch(GC_RULE_ID_PATTERN, rule_id) is None

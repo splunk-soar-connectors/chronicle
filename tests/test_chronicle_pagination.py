@@ -82,8 +82,8 @@ class ChroniclePaginationTest(unittest.TestCase):
             limit=1,
         )
 
-        self.assertEqual(status, self.connector_module.phantom.APP_ERROR)
-        self.assertEqual(results, [])
+        assert status == self.connector_module.phantom.APP_ERROR
+        assert results == []
         action_result.set_status.assert_called_once_with(
             self.connector_module.phantom.APP_ERROR,
             "Stopped pagination after the maximum of 11 pages",
